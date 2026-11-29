@@ -218,7 +218,7 @@ class WavePainter extends CustomPainter {
     final maxValue = samples.map((e) => e.abs()).fold<double>(.1, math.max);
     final path = Path();
     for (var i = 0; i < samples.length; i++) {
-      final p = Offset(i / math.max(1.0, (samples.length - 1).toDouble()) * size.width, size.height / 2 - samples[i] / maxValue * size.height * .42);
+      final p = Offset(i.toDouble() / math.max(1.0, (samples.length - 1).toDouble()) * size.width, size.height / 2 - samples[i] / maxValue * size.height * .42);
       if (i == 0) { path.moveTo(p.dx, p.dy); } else { path.lineTo(p.dx, p.dy); }
     }
     canvas.drawPath(path, Paint()..color = color..strokeWidth = 2..style = PaintingStyle.stroke..strokeJoin = StrokeJoin.round);
@@ -237,7 +237,7 @@ class SpectrumPainter extends CustomPainter {
     final paint = Paint()..color = color.withValues(alpha: .85);
     for (var i = 0; i < count; i++) {
       final h = values[i] / maxValue * size.height * .88;
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(i * width + 1, size.height - h, math.max(1.0, width - 2), h), const Radius.circular(3)), paint);
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(i.toDouble() * width + 1.0, size.height - h, math.max(1.0, width - 2.0), h), const Radius.circular(3)), paint);
     }
   }
   @override bool shouldRepaint(covariant SpectrumPainter old) => old.values != values || old.color != color;
