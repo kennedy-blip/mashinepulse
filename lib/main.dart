@@ -89,7 +89,7 @@ class _WorkspaceState extends State<Workspace> {
       await audioSub?.cancel(); audioSub = null;
       try { if (await recorder.isRecording()) await recorder.stop(); } catch (_) {}
       if (collected.length < 64) collected.addAll(SignalEngine.simulated());
-      final analyzed = SignalEngine.analyze(collected, sampleRate: useMic ? 16000 : 50, baselineRms: selected.baselineRms);
+      final analyzed = SignalEngine.analyze(collected, sampleRate: useMic ? 16000.0 : 50.0, baselineRms: selected.baselineRms);
       if (mounted) setState(() { samples = collected.take(2048).toList(); result = analyzed; busy = false; notice = 'Sample captured and analyzed locally.'; });
       await store.addLog({'machine': selected.name, 'rms': analyzed.rms, 'peakHz': analyzed.peakHz, 'severity': analyzed.severity, 'label': analyzed.label, 'time': DateTime.now().toIso8601String()});
       logs = await store.loadLogs(); if (mounted) setState(() {});
@@ -97,7 +97,7 @@ class _WorkspaceState extends State<Workspace> {
   }
   Future<void> _simulate() async {
     final generated = SignalEngine.simulated(frequency: 45 + math.Random().nextInt(35), noise: .10, seed: DateTime.now().millisecond);
-    final analyzed = SignalEngine.analyze(generated, sampleRate: 1024, baselineRms: selected.baselineRms);
+    final analyzed = SignalEngine.analyze(generated, sampleRate: 1024.0, baselineRms: selected.baselineRms);
     setState(() { samples = generated; result = analyzed; notice = 'Synthetic sample generated.'; });
     await store.addLog({'machine': selected.name, 'rms': analyzed.rms, 'peakHz': analyzed.peakHz, 'severity': analyzed.severity, 'label': analyzed.label, 'time': DateTime.now().toIso8601String()});
     logs = await store.loadLogs(); if (mounted) setState(() {});
