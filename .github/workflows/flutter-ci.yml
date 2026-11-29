@@ -1,0 +1,38 @@
+name: Flutter CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate platform projects
+        run: flutter create --platforms=web,android --project-name mashinepulse .
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build web --release --wasm
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mashinepulse-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
+      - name: Publish Android release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/app/outputs/flutter-apk/app-release.apk
+          generate_release_notes: true
