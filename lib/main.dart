@@ -218,7 +218,7 @@ class WavePainter extends CustomPainter {
     final maxValue = samples.map((e) => e.abs()).fold<double>(.1, math.max);
     final path = Path();
     for (var i = 0; i < samples.length; i++) {
-      final p = Offset(i / math.max(1, samples.length - 1) * size.width, size.height / 2 - samples[i] / maxValue * size.height * .42);
+      final p = Offset(i / math.max(1.0, (samples.length - 1).toDouble()) * size.width, size.height / 2 - samples[i] / maxValue * size.height * .42);
       if (i == 0) { path.moveTo(p.dx, p.dy); } else { path.lineTo(p.dx, p.dy); }
     }
     canvas.drawPath(path, Paint()..color = color..strokeWidth = 2..style = PaintingStyle.stroke..strokeJoin = StrokeJoin.round);
