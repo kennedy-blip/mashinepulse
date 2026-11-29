@@ -96,7 +96,7 @@ class _WorkspaceState extends State<Workspace> {
     });
   }
   Future<void> _simulate() async {
-    final generated = SignalEngine.simulated(frequency: 45 + math.Random().nextInt(35), noise: .10, seed: DateTime.now().millisecond);
+    final generated = SignalEngine.simulated(frequency: 45.0 + math.Random().nextInt(35).toDouble(), noise: .10, seed: DateTime.now().millisecond);
     final analyzed = SignalEngine.analyze(generated, sampleRate: 1024.0, baselineRms: selected.baselineRms);
     setState(() { samples = generated; result = analyzed; notice = 'Synthetic sample generated.'; });
     await store.addLog({'machine': selected.name, 'rms': analyzed.rms, 'peakHz': analyzed.peakHz, 'severity': analyzed.severity, 'label': analyzed.label, 'time': DateTime.now().toIso8601String()});
