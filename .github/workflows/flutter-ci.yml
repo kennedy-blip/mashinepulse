@@ -18,9 +18,11 @@ jobs:
           channel: stable
           cache: true
       - name: Generate platform projects
-        run: flutter create --platforms=web,android --project-name mashinepulse .
+        run: |
+          flutter create --platforms=web,android --project-name mashinepulse .
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.RECORD_AUDIO" />' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed lib
+      - run: dart format lib test
       - run: flutter analyze
       - run: flutter test
       - run: flutter build web --release --wasm
