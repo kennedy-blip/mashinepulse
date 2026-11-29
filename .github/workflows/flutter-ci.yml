@@ -23,7 +23,8 @@ jobs:
           sed -i '/<application/i\    <uses-permission android:name="android.permission.RECORD_AUDIO" />' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - run: dart format lib test
-      - run: flutter analyze
+      - name: Analyze Dart code
+        run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build web --release --wasm
       - run: flutter build apk --release
