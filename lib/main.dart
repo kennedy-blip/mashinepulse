@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:record/record.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'dsp/signal_engine.dart';
 import 'models/machine.dart';
@@ -172,6 +173,7 @@ class _WorkspaceState extends State<Workspace> {
     const SizedBox(height: 16), const Text('Inspection history', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)), const SizedBox(height: 8),
     if (logs.isEmpty) const Text('No inspections recorded yet.', style: TextStyle(color: Colors.grey)),
     ...logs.take(20).map((l) => ListTile(dense: true, leading: const Icon(Icons.history), title: Text('${l['machine']} • ${l['label']}'), subtitle: Text('RMS ${(l['rms'] as num).toStringAsFixed(3)}  |  Peak ${(l['peakHz'] as num).toStringAsFixed(1)} Hz  |  ${l['time']}'))),
+    if (isAdmin && logs.isNotEmpty) Wrap(spacing: 10, children: [OutlinedButton.icon(onPressed: _exportReport, icon: const Icon(Icons.copy), label: const Text('Copy report')), TextButton.icon(onPressed: _clearLogs, icon: const Icon(Icons.delete_outline), label: const Text('Clear history'))]),
   ]);
   Widget _fault(String title, String clue, List<String> steps, String parts) => Card(child: ExpansionTile(title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)), subtitle: Text(clue), childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 18), children: [const Align(alignment: Alignment.centerLeft, child: Text('CHECKLIST', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1))), ...steps.asMap().entries.map((e) => CheckboxListTile(value: false, onChanged: (_) {}, dense: true, controlAffinity: ListTileControlAffinity.leading, title: Text('${e.key + 1}. ${e.value}'))), Align(alignment: Alignment.centerLeft, child: Text('SPARES / TOOLS: $parts', style: const TextStyle(color: Colors.grey, fontSize: 12))) ]));
   Widget _settings() => ListView(padding: const EdgeInsets.all(20), children: [
@@ -189,8 +191,18 @@ class _WorkspaceState extends State<Workspace> {
     ])),
   ]);
   Future<void> _openApk() async {
-    const url = 'https://github.com/kennedy-blip/mashinepulse/releases/latest';
-    try { await Clipboard.setData(const ClipboardData(text: url)); _message('Latest APK release link copied. Open it in your browser to download.'); } catch (_) { _message(url); }
+    final uri = Uri.parse('https://github.com/kennedy-blip/mashinepulse/releases/latest');
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened) _message('Could not open the release page: $uri');
+  }
+  Future<void> _exportReport() async {
+    final lines = ['MashinePulse inspection report', 'Generated: ${DateTime.now().toIso8601String()}', ...logs.map((l) => '${l['time']},${l['machine']},${l['label']},RMS=${l['rms']},PeakHz=${l['peakHz']},Severity=${l['severity']}')];
+    await Clipboard.setData(ClipboardData(text: lines.join('\\n')));
+    _message('Inspection report copied to clipboard.');
+  }
+  Future<void> _clearLogs() async {
+    final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(title: const Text('Clear inspection history?'), content: const Text('This permanently removes local inspection records from this device.'), actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Clear'))]));
+    if (confirmed == true && isAdmin) { await store.clearLogs(); logs = []; if (mounted) setState(() {}); _message('Local inspection history cleared.'); }
   }
   Widget _glass({required Widget child}) => Card(child: Padding(padding: const EdgeInsets.all(18), child: child));
   Widget _metric(String title, String value, String unit, IconData icon) => _glass(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Icon(icon, color: Theme.of(context).colorScheme.primary, size: 19), Text(value, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800)), Text('$title • $unit', style: const TextStyle(fontSize: 9, color: Colors.grey, letterSpacing: .5))]));
