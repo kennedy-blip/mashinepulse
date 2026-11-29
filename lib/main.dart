@@ -114,7 +114,7 @@ class _WorkspaceState extends State<Workspace> {
         Expanded(child: AnimatedSwitcher(duration: const Duration(milliseconds: 260), child: KeyedSubtree(key: ValueKey(tab), child: pages[tab]))),
       ])),
       if (!wide) NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v), destinations: const [NavigationDestination(icon: Icon(Icons.graphic_eq), label: 'Analyzer'), NavigationDestination(icon: Icon(Icons.precision_manufacturing), label: 'Machines'), NavigationDestination(icon: Icon(Icons.health_and_safety_outlined), label: 'Diagnostics'), NavigationDestination(icon: Icon(Icons.settings_outlined), label: 'Settings')]),
-    ]))),
+    ])));
   }
   Widget _header(bool wide) => Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 10), child: Row(children: [
     Container(width: 42, height: 42, decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)), child: Icon(Icons.monitor_heart, color: Theme.of(context).colorScheme.primary)),
