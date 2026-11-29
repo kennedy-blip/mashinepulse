@@ -27,6 +27,10 @@ class LocalStore {
     try { return (jsonDecode(prefs.getString(_logsKey) ?? '[]') as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(); }
     catch (_) { return []; }
   }
+  Future<void> clearLogs() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_logsKey);
+  }
   Future<void> addLog(Map<String, dynamic> log) async {
     final logs = await loadLogs();
     logs.insert(0, log);
