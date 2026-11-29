@@ -1,8 +1,9 @@
 import 'dart:math' as math;
 
 class SignalResult {
-  const SignalResult({required this.rms, required this.peakHz, required this.peakAmplitude, required this.spectrum, required this.severity, required this.label, required this.thd});
+  const SignalResult({required this.rms, required this.peakHz, required this.peakAmplitude, required this.spectrum, required this.severity, required this.label, required this.thd, required this.diagnosis});
   final double rms, peakHz, peakAmplitude, thd, severity;
+  final String diagnosis;
   final List<double> spectrum;
   final String label;
 }
@@ -49,7 +50,7 @@ class SignalEngine {
 
   static SignalResult analyze(List<double> samples, {double sampleRate = 16000, double baselineRms = .12}) {
     if (samples.length < 8) {
-      return SignalResult(rms: 0, peakHz: 0, peakAmplitude: 0, spectrum: const [], severity: 0, label: 'Insufficient sample', thd: 0);
+      return SignalResult(rms: 0, peakHz: 0, peakAmplitude: 0, spectrum: const [], severity: 0, label: 'Insufficient sample', thd: 0, diagnosis: 'Capture a longer, stable sample before interpreting this machine.');
     }
     var size = 1;
     while (size * 2 <= samples.length && size < 2048) { size <<= 1; }
@@ -75,7 +76,16 @@ class SignalEngine {
     final ratio = baselineRms <= 0 ? 1.0 : measuredRms / baselineRms;
     final severity = ((ratio - 1) / 2.0 * 100 + thd * 35).clamp(0, 100).toDouble();
     final label = severity >= 70 ? 'Critical review' : severity >= 35 ? 'Early wear' : 'Within baseline';
-    return SignalResult(rms: measuredRms, peakHz: peakHz, peakAmplitude: peak, spectrum: spectrum, severity: severity, label: label, thd: thd);
+    final diagnosis = thd >= .65
+        ? 'Elevated harmonic content: inspect coupling alignment, belt condition and mounting after safe isolation.'
+        : peakHz >= 300
+            ? 'High-frequency energy: review bearing lubrication, seals and housing condition with a technician.'
+            : severity >= 70
+                ? 'Vibration is well above the saved baseline: inspect mounting, load and the rotating assembly.'
+                : severity >= 35
+                    ? 'Trend is rising: repeat the test at the same load and inspect fasteners, lubrication and belt tension.'
+                    : 'No strong anomaly in this sample. Continue routine checks and compare repeat readings with baseline.';
+    return SignalResult(rms: measuredRms, peakHz: peakHz, peakAmplitude: peak, spectrum: spectrum, severity: severity, label: label, thd: thd, diagnosis: diagnosis);
   }
 
   static List<double> simulated({int count = 1024, double frequency = 50, double noise = .06, int seed = 7}) {
