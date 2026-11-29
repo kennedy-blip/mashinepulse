@@ -175,7 +175,7 @@ class _WorkspaceState extends State<Workspace> {
     ...logs.take(20).map((l) => ListTile(dense: true, leading: const Icon(Icons.history), title: Text('${l['machine']} • ${l['label']}'), subtitle: Text('RMS ${(l['rms'] as num).toStringAsFixed(3)}  |  Peak ${(l['peakHz'] as num).toStringAsFixed(1)} Hz  |  ${l['time']}'))),
     if (isAdmin && logs.isNotEmpty) Wrap(spacing: 10, children: [OutlinedButton.icon(onPressed: _exportReport, icon: const Icon(Icons.copy), label: const Text('Copy report')), TextButton.icon(onPressed: _clearLogs, icon: const Icon(Icons.delete_outline), label: const Text('Clear history'))]),
   ]);
-  Widget _fault(String title, String clue, List<String> steps, String parts) => Card(child: ExpansionTile(title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)), subtitle: Text(clue), childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 18), children: [const Align(alignment: Alignment.centerLeft, child: Text('CHECKLIST', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1))), ...steps.asMap().entries.map((e) => CheckboxListTile(value: false, onChanged: (_) {}, dense: true, controlAffinity: ListTileControlAffinity.leading, title: Text('${e.key + 1}. ${e.value}'))), Align(alignment: Alignment.centerLeft, child: Text('SPARES / TOOLS: $parts', style: const TextStyle(color: Colors.grey, fontSize: 12))) ]));
+  Widget _fault(String title, String clue, List<String> steps, String parts) => Card(child: ExpansionTile(title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)), subtitle: Text(clue), childrenPadding: const EdgeInsets.fromLTRB(18.0, 0.0, 18.0, 18.0), children: [const Align(alignment: Alignment.centerLeft, child: Text('CHECKLIST', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1))), ...steps.asMap().entries.map((e) => CheckboxListTile(value: false, onChanged: (_) {}, dense: true, controlAffinity: ListTileControlAffinity.leading, title: Text('${e.key + 1}. ${e.value}'))), Align(alignment: Alignment.centerLeft, child: Text('SPARES / TOOLS: $parts', style: const TextStyle(color: Colors.grey, fontSize: 12))) ]));
   Widget _settings() => ListView(padding: const EdgeInsets.all(20), children: [
     const Text('Settings & device', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)), const SizedBox(height: 16),
     _glass(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -212,8 +212,8 @@ class _WorkspaceState extends State<Workspace> {
 class WavePainter extends CustomPainter {
   WavePainter(this.samples, this.color); final List<double> samples; final Color color;
   @override void paint(Canvas canvas, Size size) {
-    final grid = Paint()..color = color.withValues(alpha: .12)..strokeWidth = 1;
-    for (var i = 1; i < 4; i++) canvas.drawLine(Offset(0, size.height * i / 4), Offset(size.width, size.height * i / 4), grid);
+    final grid = Paint()..color = color.withValues(alpha: .12)..strokeWidth = 1.0;
+    for (var i = 1; i < 4; i++) canvas.drawLine(Offset(0.0, size.height * i / 4), Offset(size.width, size.height * i / 4), grid);
     if (samples.isEmpty) return;
     final maxValue = samples.map((e) => e.abs()).fold<double>(.1, math.max);
     final path = Path();
@@ -229,7 +229,7 @@ class SpectrumPainter extends CustomPainter {
   SpectrumPainter(this.values, this.color); final List<double> values; final Color color;
   @override void paint(Canvas canvas, Size size) {
     final grid = Paint()..color = color.withValues(alpha: .12);
-    for (var i = 1; i < 4; i++) canvas.drawLine(Offset(0, size.height * i / 4), Offset(size.width, size.height * i / 4), grid);
+    for (var i = 1; i < 4; i++) canvas.drawLine(Offset(0.0, size.height * i / 4), Offset(size.width, size.height * i / 4), grid);
     if (values.isEmpty) return;
     final count = math.min(64, values.length);
     final maxValue = values.take(count).fold<double>(.0001, math.max);
