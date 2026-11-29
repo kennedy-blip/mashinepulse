@@ -27,13 +27,13 @@ class _MashinePulseAppState extends State<MashinePulseApp> {
     return MaterialApp(title: 'MashinePulse', debugShowCheckedModeBanner: false,
       theme: ThemeData(colorScheme: colors, useMaterial3: true, scaffoldBackgroundColor: themeChoice == 1 ? const Color(0xffedf3f1) : const Color(0xff090f1b), cardTheme: CardThemeData(color: colors.surface.withValues(alpha: .82), elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: colors.primary.withValues(alpha: .18))))),
       themeMode: mode,
-      home: Workspace(themeChoice: themeChoice, onTheme: (v) => setState(() => themeChoice = v), onMode: (v) => setState(() => mode = v)));
+      home: Workspace(themeChoice: themeChoice, onTheme: (v) => setState(() => themeChoice = v)));
   }
 }
 
 class Workspace extends StatefulWidget {
-  const Workspace({super.key, required this.themeChoice, required this.onTheme, required this.onMode});
-  final int themeChoice; final ValueChanged<int> onTheme; final ValueChanged<ThemeMode> onMode;
+  const Workspace({super.key, required this.themeChoice, required this.onTheme});
+  final int themeChoice; final ValueChanged<int> onTheme;
   @override State<Workspace> createState() => _WorkspaceState();
 }
 class _WorkspaceState extends State<Workspace> {
@@ -46,7 +46,7 @@ class _WorkspaceState extends State<Workspace> {
   String selectedId = 'M-001', notice = 'Offline workspace ready';
   List<double> samples = SignalEngine.simulated();
   SignalResult result = SignalEngine.analyze(SignalEngine.simulated());
-  StreamSubscription<AccelerometerEvent>? accelerometerSub;
+  StreamSubscription<UserAccelerometerEvent>? accelerometerSub;
   StreamSubscription<Uint8List>? audioSub;
   Timer? captureTimer;
   @override void initState() { super.initState(); _load(); }
@@ -67,7 +67,7 @@ class _WorkspaceState extends State<Workspace> {
     final collected = <double>[];
     if (!useMic) {
       try {
-        accelerometerSub = accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval).listen((e) {
+        accelerometerSub = userAccelerometerEventStream(samplingPeriod: SensorInterval.gameInterval).listen((e) {
           collected.add(math.sqrt(e.x * e.x + e.y * e.y + e.z * e.z) / 9.80665);
         }, onError: (_) {});
       } catch (_) {}
@@ -225,7 +225,7 @@ class SpectrumPainter extends CustomPainter {
     final paint = Paint()..color = color.withValues(alpha: .85);
     for (var i = 0; i < count; i++) {
       final h = values[i] / maxValue * size.height * .88;
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(i * width + 1, size.height - h, math.max(1, width - 2), h), const Radius.circular(3)), paint);
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(i * width + 1, size.height - h, math.max(1.0, width - 2), h), const Radius.circular(3)), paint);
     }
   }
   @override bool shouldRepaint(covariant SpectrumPainter old) => old.values != values || old.color != color;
