@@ -237,7 +237,7 @@ class SpectrumPainter extends CustomPainter {
     final paint = Paint()..color = color.withValues(alpha: .85);
     for (var i = 0; i < count; i++) {
       final h = values[i] / maxValue * size.height * .88;
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(i.toDouble() * width + 1.0, size.height - h, math.max(1.0, width - 2.0), h), const Radius.circular(3)), paint);
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(i.toDouble() * width + 1.0, size.height - h, math.max(1.0, width - 2.0), h), const Radius.circular(3.0)), paint);
     }
   }
   @override bool shouldRepaint(covariant SpectrumPainter old) => old.values != values || old.color != color;
