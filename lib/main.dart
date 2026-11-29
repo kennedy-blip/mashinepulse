@@ -221,7 +221,7 @@ class WavePainter extends CustomPainter {
       final p = Offset(i.toDouble() / math.max(1.0, (samples.length - 1).toDouble()) * size.width, size.height / 2 - samples[i] / maxValue * size.height * .42);
       if (i == 0) { path.moveTo(p.dx, p.dy); } else { path.lineTo(p.dx, p.dy); }
     }
-    canvas.drawPath(path, Paint()..color = color..strokeWidth = 2..style = PaintingStyle.stroke..strokeJoin = StrokeJoin.round);
+    canvas.drawPath(path, Paint()..color = color..strokeWidth = 2.0..style = PaintingStyle.stroke..strokeJoin = StrokeJoin.round);
   }
   @override bool shouldRepaint(covariant WavePainter old) => old.samples != samples || old.color != color;
 }
